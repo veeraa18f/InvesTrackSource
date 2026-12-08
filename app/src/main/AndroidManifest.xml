@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <application
+        android:name="InvestTrack.app.InvestTrackApplication"
+        android:allowBackup="true"
+        android:icon="@drawable/investtrack"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/investtrack"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.InvestTrack">
+
+        <activity
+            android:name="InvestTrack.splash.SplashActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name="InvestTrack.simulation.PortfolioActivity" android:exported="false" />
+        <activity android:name="InvestTrack.simulation.MarketActivity" android:exported="false" />
+        <activity android:name="InvestTrack.simulation.MarketAssetActivity" android:exported="false" />
+        <activity android:name="InvestTrack.map.MapActivity" android:exported="false" />
+        <activity
+            android:name="InvestTrack.manage.ManageInvestmentActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.manage.AddInvestmentActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.detail.DetailActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.profile.EditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.profile.ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.favorites.FavoritesActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.home.HomeActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.register.RegisterActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.forgot.ForgotPasswordActivity"
+            android:exported="false" />
+        <activity
+            android:name="InvestTrack.login.LoginActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
+    </application>
+
+</manifest>

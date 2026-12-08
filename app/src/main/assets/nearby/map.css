@@ -1,0 +1,23 @@
+html, body, #map {
+    height: 100%;
+    margin: 0;
+}
+#map {
+    background: #e2e8e4;
+}
+.place-pin {
+    align-items: center;
+    background: #12624d;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 1px 5px #0007;
+    color: white;
+    display: flex;
+    font: bold 15px system-ui, sans-serif;
+    height: 26px;
+    justify-content: center;
+    width: 26px;
+}
+.place-crypto { background: #88510c; }
+.place-exchange { background: #3349a0; }
+.place-popup p { margin: 6px 0; }

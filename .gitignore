@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android Studio / local machine state
+.idea/
+*.iml
+local.properties
+/.local/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Android generated outputs
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

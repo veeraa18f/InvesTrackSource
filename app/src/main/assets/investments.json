@@ -1,0 +1,165 @@
+{
+  "assets": [
+    {
+      "id": "aapl",
+      "name": "Apple",
+      "ticker": "AAPL",
+      "type": "Stock",
+      "logoDrawableName": "logo_apple"
+    },
+    {
+      "id": "msft",
+      "name": "Microsoft",
+      "ticker": "MSFT",
+      "type": "Stock",
+      "logoDrawableName": "logo_microsoft"
+    },
+    {
+      "id": "googl",
+      "name": "Alphabet",
+      "ticker": "GOOGL",
+      "type": "Stock",
+      "logoDrawableName": "logo_google"
+    },
+    {
+      "id": "amzn",
+      "name": "Amazon",
+      "ticker": "AMZN",
+      "type": "Stock",
+      "logoDrawableName": "logo_amazon"
+    },
+    {
+      "id": "nvda",
+      "name": "Nvidia",
+      "ticker": "NVDA",
+      "type": "Stock",
+      "logoDrawableName": "logo_nvidia"
+    },
+    {
+      "id": "meta",
+      "name": "Meta Platforms",
+      "ticker": "META",
+      "type": "Stock",
+      "logoDrawableName": "logo_meta"
+    },
+    {
+      "id": "btc",
+      "name": "Bitcoin",
+      "ticker": "BTC",
+      "type": "Crypto",
+      "logoDrawableName": "logo_bitcoin"
+    },
+    {
+      "id": "eth",
+      "name": "Ethereum",
+      "ticker": "ETH",
+      "type": "Crypto",
+      "logoDrawableName": "logo_ethereum"
+    },
+    {
+      "id": "sol",
+      "name": "Solana",
+      "ticker": "SOL",
+      "type": "Crypto",
+      "logoDrawableName": "logo_solana"
+    },
+    {
+      "id": "tsla",
+      "name": "Tesla",
+      "ticker": "TSLA",
+      "type": "Stock",
+      "logoDrawableName": "logo_tesla"
+    },
+    {
+      "id": "jpm",
+      "name": "JPMorgan Chase",
+      "ticker": "JPM",
+      "type": "Stock",
+      "logoDrawableName": "logo_jpmorgan"
+    },
+    {
+      "id": "v",
+      "name": "Visa",
+      "ticker": "V",
+      "type": "Stock",
+      "logoDrawableName": "logo_visa"
+    },
+    {
+      "id": "wmt",
+      "name": "Walmart",
+      "ticker": "WMT",
+      "type": "Stock",
+      "logoDrawableName": "logo_walmart"
+    },
+    {
+      "id": "xom",
+      "name": "Exxon Mobil",
+      "ticker": "XOM",
+      "type": "Stock",
+      "logoDrawableName": "logo_exxon"
+    },
+    {
+      "id": "unh",
+      "name": "UnitedHealth Group",
+      "ticker": "UNH",
+      "type": "Stock",
+      "logoDrawableName": "logo_unitedhealth"
+    },
+    {
+      "id": "jnj",
+      "name": "Johnson & Johnson",
+      "ticker": "JNJ",
+      "type": "Stock",
+      "logoDrawableName": "logo_johnson_johnson"
+    },
+    {
+      "id": "pg",
+      "name": "Procter & Gamble",
+      "ticker": "PG",
+      "type": "Stock",
+      "logoDrawableName": "logo_procter_gamble"
+    },
+    {
+      "id": "ma",
+      "name": "Mastercard",
+      "ticker": "MA",
+      "type": "Stock",
+      "logoDrawableName": "logo_mastercard"
+    },
+    {
+      "id": "hd",
+      "name": "Home Depot",
+      "ticker": "HD",
+      "type": "Stock",
+      "logoDrawableName": "logo_home_depot"
+    },
+    {
+      "id": "cost",
+      "name": "Costco",
+      "ticker": "COST",
+      "type": "Stock",
+      "logoDrawableName": "logo_costco"
+    },
+    {
+      "id": "nflx",
+      "name": "Netflix",
+      "ticker": "NFLX",
+      "type": "Stock",
+      "logoDrawableName": "logo_netflix"
+    },
+    {
+      "id": "orcl",
+      "name": "Oracle",
+      "ticker": "ORCL",
+      "type": "Stock",
+      "logoDrawableName": "logo_oracle"
+    },
+    {
+      "id": "dis",
+      "name": "Disney",
+      "ticker": "DIS",
+      "type": "Stock",
+      "logoDrawableName": "logo_disney"
+    }
+  ]
+}

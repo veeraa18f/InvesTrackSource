@@ -1,0 +1,55 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000014 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InvestTrackApp.swift"; sourceTree = "<group>"; };
+		000000000000000000000028 = { isa = PBXBuildFile; fileRef = 000000000000000000000014; };
+		000000000000000000000015 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TradeRules.swift"; sourceTree = "<group>"; };
+		000000000000000000000029 = { isa = PBXBuildFile; fileRef = 000000000000000000000015; };
+		000000000000000000000016 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarketData.swift"; sourceTree = "<group>"; };
+		00000000000000000000002A = { isa = PBXBuildFile; fileRef = 000000000000000000000016; };
+		000000000000000000000017 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NearbyView.swift"; sourceTree = "<group>"; };
+		00000000000000000000002B = { isa = PBXBuildFile; fileRef = 000000000000000000000017; };
+		000000000000000000000018 = { isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
+		00000000000000000000002C = { isa = PBXBuildFile; fileRef = 000000000000000000000018; };
+		000000000000000000000019 = { isa = PBXFileReference; lastKnownFileType = text; path = "nasdaqlisted.txt"; sourceTree = "<group>"; };
+		00000000000000000000002D = { isa = PBXBuildFile; fileRef = 000000000000000000000019; };
+		00000000000000000000001A = { isa = PBXFileReference; lastKnownFileType = text; path = "otherlisted.txt"; sourceTree = "<group>"; };
+		00000000000000000000002E = { isa = PBXBuildFile; fileRef = 00000000000000000000001A; };
+		00000000000000000000001B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InvestTrackTests.swift"; sourceTree = "<group>"; };
+		00000000000000000000002F = { isa = PBXBuildFile; fileRef = 00000000000000000000001B; };
+		00000000000000000000003A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileView.swift"; sourceTree = "<group>"; };
+		00000000000000000000003B = { isa = PBXBuildFile; fileRef = 00000000000000000000003A; };
+		00000000000000000000003C = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		00000000000000000000003D = { isa = PBXBuildFile; fileRef = 00000000000000000000003C; };
+		00000000000000000000001C = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InvestTrack.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000001D = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InvestTrackTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000003, 000000000000000000000004, 000000000000000000000005, 000000000000000000000006, ); sourceTree = "<group>"; };
+		000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000014, 000000000000000000000015, 000000000000000000000016, 000000000000000000000017, 000000000000000000000018, 00000000000000000000003A, 00000000000000000000003C, ); path = InvestTrack; sourceTree = "<group>"; };
+		000000000000000000000004 = { isa = PBXGroup; children = (000000000000000000000019, 00000000000000000000001A, ); path = Resources; sourceTree = "<group>"; };
+		000000000000000000000005 = { isa = PBXGroup; children = (00000000000000000000001B, ); path = InvestTrackTests; sourceTree = "<group>"; };
+		000000000000000000000006 = { isa = PBXGroup; children = (00000000000000000000001C, 00000000000000000000001D, ); name = Products; sourceTree = "<group>"; };
+		00000000000000000000000B = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000028, 000000000000000000000029, 00000000000000000000002A, 00000000000000000000002B, 00000000000000000000003B, ); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000C = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000D = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000002C, 00000000000000000000002D, 00000000000000000000002E, 00000000000000000000003D, ); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000E = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000002F, ); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000F = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		000000000000000000000010 = { isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 000000000000000000000007; remoteInfo = InvestTrack; };
+		000000000000000000000011 = { isa = PBXTargetDependency; target = 000000000000000000000007; targetProxy = 000000000000000000000010; };
+		000000000000000000000007 = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000001F; buildPhases = (00000000000000000000000B, 00000000000000000000000C, 00000000000000000000000D, ); buildRules = (); dependencies = (); name = InvestTrack; productName = InvestTrack; productReference = 00000000000000000000001C; productType = "com.apple.product-type.application"; };
+		000000000000000000000008 = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000020; buildPhases = (00000000000000000000000E, 00000000000000000000000F, ); buildRules = (); dependencies = (000000000000000000000011, ); name = InvestTrackTests; productName = InvestTrackTests; productReference = 00000000000000000000001D; productType = "com.apple.product-type.bundle.unit-test"; };
+		000000000000000000000001 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1620; TargetAttributes = { 000000000000000000000007 = { CreatedOnToolsVersion = 16.2; }; 000000000000000000000008 = { TestTargetID = 000000000000000000000007; }; }; }; buildConfigurationList = 00000000000000000000001E; compatibilityVersion = "Xcode 14.0"; developmentRegion = es; hasScannedForEncodings = 0; knownRegions = (es, en, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000006; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000007, 000000000000000000000008, ); };
+		00000000000000000000001E = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000032, 000000000000000000000033, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000032 = { isa = XCBuildConfiguration; name = Debug; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; }; };
+		000000000000000000000033 = { isa = XCBuildConfiguration; name = Release; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; TARGETED_DEVICE_FAMILY = "1,2"; }; };
+		00000000000000000000001F = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000034, 000000000000000000000035, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000034 = { isa = XCBuildConfiguration; name = Debug; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = InvestTrack; INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "InvestTrack usa tu ubicación para centrar el mapa cuando lo solicitas."; INFOPLIST_KEY_UILaunchScreen_Generation = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.investtrack.pem; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; }; };
+		000000000000000000000035 = { isa = XCBuildConfiguration; name = Release; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = InvestTrack; INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "InvestTrack usa tu ubicación para centrar el mapa cuando lo solicitas."; INFOPLIST_KEY_UILaunchScreen_Generation = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.investtrack.pem; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; SWIFT_EMIT_LOC_STRINGS = YES; }; };
+		000000000000000000000020 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000036, 000000000000000000000037, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000036 = { isa = XCBuildConfiguration; name = Debug; buildSettings = { BUNDLE_LOADER = "$(TEST_HOST)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InvestTrack.app/InvestTrack"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.investtrack.pem.tests; CODE_SIGN_STYLE = Automatic; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; }; };
+		000000000000000000000037 = { isa = XCBuildConfiguration; name = Release; buildSettings = { BUNDLE_LOADER = "$(TEST_HOST)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InvestTrack.app/InvestTrack"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.investtrack.pem.tests; CODE_SIGN_STYLE = Automatic; }; };
+	};
+	rootObject = 000000000000000000000001;
+}
