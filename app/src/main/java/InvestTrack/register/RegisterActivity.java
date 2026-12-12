@@ -6,6 +6,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import InvestTrack.utils.RecoveryDialog;
+
 import com.tuempresa.investtrack.R;
 
 import java.lang.ref.WeakReference;
@@ -67,8 +69,8 @@ public class RegisterActivity extends AppCompatActivity implements RegisterContr
     }
 
     @Override
-    public void showSuccess(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    public void showRecoveryCode(String code) {
+        RecoveryDialog.show(this, code, this::navigateToPreviousScreen);
     }
 
     @Override

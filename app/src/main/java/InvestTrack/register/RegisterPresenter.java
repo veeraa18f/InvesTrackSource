@@ -4,8 +4,7 @@ import android.content.Context;
 
 import java.lang.ref.WeakReference;
 import java.util.Locale;
-
-import InvestTrack.data.UserEntity;
+import InvestTrack.utils.AccountWork;
 import InvestTrack.utils.InputValidator;
 import com.tuempresa.investtrack.R;
 
@@ -15,6 +14,7 @@ public class RegisterPresenter implements RegisterContract.Presenter {
     private final Context context;
     private WeakReference<RegisterContract.View> view;
     private RegisterContract.Model model;
+    private boolean working;
 
     public RegisterPresenter(Context context) {
         this.context = context;
@@ -37,6 +37,7 @@ public class RegisterPresenter implements RegisterContract.Presenter {
 
     @Override
     public void onRegisterClicked(String name, String email, String password) {
+        if (working) return;
         String normalizedName = InputValidator.normalize(name);
         String normalizedEmail = InputValidator.normalize(email);
         String normalizedPassword = InputValidator.normalize(password);
@@ -65,20 +66,26 @@ public class RegisterPresenter implements RegisterContract.Presenter {
             return;
         }
 
-        UserEntity user = model.createUser(normalizedName, normalizedEmail, normalizedPassword);
-        if (user == null) {
-            currentView().showError(getString(
-                    R.string.register_error_duplicate_email,
-                    "There is already an account with that email."
-            ));
-            return;
-        }
-
-        currentView().showSuccess(getString(
-                R.string.register_success,
-                "Account created successfully."
-        ));
-        currentView().navigateToPreviousScreen();
+        working = true;
+        AccountWork.submit(() -> model.registerUser(normalizedName, normalizedEmail, normalizedPassword), code -> {
+            working = false;
+            RegisterContract.View target = view.get();
+            if (target == null) return;
+            if (code == null) {
+                target.showError(getString(
+                        R.string.register_error_duplicate_email,
+                        "There is already an account with that email."
+                ));
+            } else {
+                target.showRecoveryCode(code);
+            }
+        }, () -> {
+            working = false;
+            RegisterContract.View target = view.get();
+            if (target != null) {
+                target.showError(getString(R.string.account_work_error, "Could not access the local account."));
+            }
+        });
     }
 
     @Override

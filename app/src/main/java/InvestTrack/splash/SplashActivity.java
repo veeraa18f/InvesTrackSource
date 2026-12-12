@@ -4,12 +4,15 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.tuempresa.investtrack.R;
 
+import InvestTrack.data.InvestTrackRepository;
 import InvestTrack.login.LoginActivity;
+import InvestTrack.utils.AccountWork;
 
 /** Muestra la pantalla de arranque y deriva al flujo de bienvenida. */
 public class SplashActivity extends AppCompatActivity {
@@ -23,7 +26,13 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
-        handler.postDelayed(openLoginRunnable, SPLASH_DELAY_MS);
+        long earliestLogin = SystemClock.uptimeMillis() + SPLASH_DELAY_MS;
+        Runnable ready = () -> {
+            if (!isFinishing() && !isDestroyed()) {
+                handler.postAtTime(openLoginRunnable, earliestLogin);
+            }
+        };
+        AccountWork.submit(() -> InvestTrackRepository.getInstance(this), unused -> ready.run(), ready);
     }
 
     @Override

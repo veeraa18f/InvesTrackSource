@@ -1,6 +1,8 @@
 package InvestTrack.data;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -61,6 +63,45 @@ public class ManualPortfolioMigrationTest {
             assertEquals(0, scalar(db, "SELECT COUNT(*) FROM market_quotes"));
             assertEquals(1, scalar(db, "SELECT COUNT(*) FROM user_assets"));
             assertEquals(1, scalar(db, "SELECT COUNT(*) FROM simulated_trades WHERE note='Keep this note'"));
+        }
+    }
+
+    @Test
+    public void hashesLegacyPasswordsAndKeepsExistingUserIdsAndHistory() {
+        Context context = ApplicationProvider.getApplicationContext();
+        SupportSQLiteOpenHelper.Configuration configuration = SupportSQLiteOpenHelper.Configuration.builder(context)
+                .callback(new SupportSQLiteOpenHelper.Callback(9) {
+                    @Override
+                    public void onCreate(SupportSQLiteDatabase database) {
+                        database.execSQL("CREATE TABLE users (id TEXT PRIMARY KEY, password TEXT NOT NULL)");
+                        database.execSQL("CREATE TABLE simulated_trades (user_id TEXT REFERENCES users(id), note TEXT)");
+                    }
+
+                    @Override
+                    public void onUpgrade(SupportSQLiteDatabase database, int oldVersion, int newVersion) {
+                        throw new AssertionError("This test invokes the migration directly");
+                    }
+                }).build();
+        try (SupportSQLiteOpenHelper helper = new FrameworkSQLiteOpenHelperFactory().create(configuration)) {
+            SupportSQLiteDatabase db = helper.getWritableDatabase();
+            db.execSQL("INSERT INTO users VALUES ('student', 'test fixture only')");
+            db.execSQL("INSERT INTO simulated_trades VALUES ('student', 'Keep this decision')");
+            db.beginTransaction();
+            try {
+                InvestTrackRoomDatabase.MIGRATION_9_10.migrate(db);
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+            try (Cursor account = db.query("SELECT password, recovery_hash FROM users WHERE id='student'")) {
+                assertTrue(account.moveToFirst());
+                String hash = account.getString(0);
+                assertFalse(hash.equals("test fixture only"));
+                assertTrue(LocalCredentials.passwordMatches("test fixture only", hash));
+                assertFalse(LocalCredentials.passwordMatches("other password", hash));
+                assertNull(account.getString(1));
+            }
+            assertEquals(1, scalar(db, "SELECT COUNT(*) FROM simulated_trades WHERE note='Keep this decision'"));
         }
     }
 

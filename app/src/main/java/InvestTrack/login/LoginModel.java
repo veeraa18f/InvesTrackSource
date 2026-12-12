@@ -10,16 +10,15 @@ import InvestTrack.utils.AppPreferences;
 public class LoginModel implements LoginContract.Model {
 
     private final Context context;
-    private final InvestTrackRepository repository;
 
     public LoginModel(Context context) {
         this.context = context.getApplicationContext();
-        repository = InvestTrackRepository.getInstance(context);
+
     }
 
     @Override
     public UserEntity authenticateUser(String email, String password) {
-        return repository.authenticateUser(email, password);
+        return InvestTrackRepository.getInstance(context).authenticateUser(email, password);
     }
 
     @Override

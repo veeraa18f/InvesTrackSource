@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -53,6 +54,14 @@ class MarketActivity : SimulationActivity() {
         header.addView(button(R.string.market_data, ::editCredentials),
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         mountScreen {
+            Button(
+                onClick = {
+                    openStock(StockDirectory.Entry(PracticeMarket.SYMBOL, PracticeMarket.NAME), null)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.practice_open))
+            }
             MarketStatus(status, feed::retry)
             OutlinedTextField(query, { query = it; refreshMatches() }, Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.market_search)) }, singleLine = true)
@@ -107,8 +116,8 @@ class MarketActivity : SimulationActivity() {
     private fun refreshMatches() {
         queryJob?.cancel()
         val search = query.trim()
-        val saved = assets.values
-        val catalog = directory
+        val saved = assets.values.filterNot { it.ticker == PracticeMarket.SYMBOL }
+        val catalog = directory.filterNot { it.symbol == PracticeMarket.SYMBOL }
         queryJob = lifecycleScope.launch {
             if (search.isNotEmpty()) delay(120)
             matches = withContext(Dispatchers.Default) {

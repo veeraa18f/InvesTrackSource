@@ -1,6 +1,7 @@
 package InvestTrack.data;
 
 import android.content.Context;
+import android.database.Cursor;
 
 import androidx.room.Database;
 import androidx.room.Room;
@@ -18,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
                 MarketQuote.class,
                 SimulatedTrade.class
         },
-        version = 9,
+        version = 10,
         exportSchema = false
 )
 public abstract class InvestTrackRoomDatabase extends RoomDatabase {
@@ -137,6 +138,24 @@ public abstract class InvestTrackRoomDatabase extends RoomDatabase {
         }
     };
 
+    static final Migration MIGRATION_9_10 = new Migration(9, 10) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            try (Cursor secureDelete = database.query("PRAGMA secure_delete = ON")) {
+                secureDelete.moveToFirst();
+            }
+            database.execSQL("ALTER TABLE users ADD COLUMN recovery_hash TEXT");
+            try (Cursor users = database.query("SELECT id, password FROM users")) {
+                while (users.moveToNext()) {
+                    String userId = users.getString(0);
+                    String hash = InvestTrackRepository.GUEST_USER_ID.equals(userId)
+                            ? "!" : LocalCredentials.passwordHash(users.getString(1));
+                    database.execSQL("UPDATE users SET password = ? WHERE id = ?", new Object[]{hash, userId});
+                }
+            }
+        }
+    };
+
     // Apertura compartida. Todas las pantallas usan la misma base de datos.
     private static volatile InvestTrackRoomDatabase instance;
 
@@ -150,7 +169,7 @@ public abstract class InvestTrackRoomDatabase extends RoomDatabase {
                             DATABASE_NAME
                     ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4,
                             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
-                            MIGRATION_8_9).build();
+                            MIGRATION_8_9, MIGRATION_9_10).build();
                 }
             }
         }

@@ -102,11 +102,11 @@ public class RobolectricTests {
     }
 
     @Test
-    public void test09ForgotPasswordEmailNoExiste() {
+    public void test09ForgotPasswordRequiereCorreoYCodigo() {
         steps.iniciamosForgotPassword();
         steps.escribimosForgot("nadie@investtrack.app", "password", "password");
         steps.pulsamosResetPassword();
-        steps.comprobamosToast("No account was found with that email.");
+        steps.comprobamosToast("Check the email and recovery code.");
     }
 
     @Test
@@ -121,6 +121,10 @@ public class RobolectricTests {
     public void test11ForgotPasswordActualizaPassword() {
         steps.iniciamosForgotPassword();
         steps.escribimosForgot("demo@investtrack.app", "newpass", "newpass");
+        steps.escribimosCodigoRecuperacion("incorrect");
+        steps.pulsamosResetPassword();
+        steps.comprobamosToast("Check the email and recovery code.");
+        steps.escribimosCodigoRecuperacion(steps.generamosCodigoRecuperacionParaDemo());
         steps.pulsamosResetPassword();
         steps.comprobamosForgotFinaliza();
         steps.comprobamosLoginConCredenciales("demo@investtrack.app", "newpass");
@@ -349,6 +353,7 @@ public class RobolectricTests {
         steps.escribimosForgot("demo@investtrack.app", "rotado1", "rotado1");
         steps.rotamosForgotPassword();
         steps.comprobamosForgotFormulario("demo@investtrack.app", "rotado1", "rotado1");
+        steps.escribimosCodigoRecuperacion(steps.generamosCodigoRecuperacionParaDemo());
         steps.pulsamosResetPassword();
         steps.comprobamosLoginConCredenciales("demo@investtrack.app", "rotado1");
     }

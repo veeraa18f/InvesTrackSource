@@ -7,19 +7,14 @@ import InvestTrack.data.InvestTrackRepository;
 /** Consulta las cuentas locales y delega el cambio de contraseña en el repositorio. */
 public class ForgotPasswordModel implements ForgotPasswordContract.Model {
 
-    private final InvestTrackRepository repository;
+    private final Context context;
 
     public ForgotPasswordModel(Context context) {
-        repository = InvestTrackRepository.getInstance(context);
+        this.context = context.getApplicationContext();
     }
 
     @Override
-    public boolean userExistsByEmail(String email) {
-        return repository.userExistsByEmail(email);
-    }
-
-    @Override
-    public boolean resetPassword(String email, String password) {
-        return repository.resetPassword(email, password);
+    public boolean resetPassword(String email, String code, String password) {
+        return InvestTrackRepository.getInstance(context).resetPassword(email, code, password);
     }
 }

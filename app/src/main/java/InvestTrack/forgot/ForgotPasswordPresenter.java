@@ -5,6 +5,7 @@ import android.content.Context;
 import java.lang.ref.WeakReference;
 import java.util.Locale;
 
+import InvestTrack.utils.AccountWork;
 import InvestTrack.utils.InputValidator;
 import com.tuempresa.investtrack.R;
 
@@ -14,6 +15,7 @@ public class ForgotPasswordPresenter implements ForgotPasswordContract.Presenter
     private final Context context;
     private WeakReference<ForgotPasswordContract.View> view;
     private ForgotPasswordContract.Model model;
+    private boolean working;
 
     public ForgotPasswordPresenter(Context context) {
         this.context = context;
@@ -35,7 +37,8 @@ public class ForgotPasswordPresenter implements ForgotPasswordContract.Presenter
     }
 
     @Override
-    public void onResetPasswordClicked(String email, String password, String confirmPassword) {
+    public void onResetPasswordClicked(String email, String code, String password, String confirmPassword) {
+        if (working) return;
         String normalizedEmail = InputValidator.normalize(email);
         String normalizedPassword = InputValidator.normalize(password);
         String normalizedConfirmPassword = InputValidator.normalize(confirmPassword);
@@ -44,14 +47,6 @@ public class ForgotPasswordPresenter implements ForgotPasswordContract.Presenter
             currentView().showError(getString(
                     R.string.profile_error_invalid_email,
                     "Enter a valid email address."
-            ));
-            return;
-        }
-
-        if (!model.userExistsByEmail(normalizedEmail)) {
-            currentView().showError(getString(
-                    R.string.forgot_error_email_not_found,
-                    "No account was found with that email."
             ));
             return;
         }
@@ -72,19 +67,24 @@ public class ForgotPasswordPresenter implements ForgotPasswordContract.Presenter
             return;
         }
 
-        if (!model.resetPassword(normalizedEmail, normalizedPassword)) {
-            currentView().showError(getString(
-                    R.string.forgot_error_update_failed,
-                    "Could not update the password."
-            ));
-            return;
-        }
-
-        currentView().showSuccess(getString(
-                R.string.forgot_success,
-                "Password updated. You can log in now."
-        ));
-        currentView().navigateToPreviousScreen();
+        working = true;
+        AccountWork.submit(() -> model.resetPassword(normalizedEmail, code, normalizedPassword), updated -> {
+            working = false;
+            ForgotPasswordContract.View target = view.get();
+            if (target == null) return;
+            if (!updated) {
+                target.showError(getString(R.string.recovery_code_invalid, "Check the email and recovery code."));
+                return;
+            }
+            target.showSuccess(getString(R.string.forgot_success, "Password updated. You can log in now."));
+            target.navigateToPreviousScreen();
+        }, () -> {
+            working = false;
+            ForgotPasswordContract.View target = view.get();
+            if (target != null) {
+                target.showError(getString(R.string.account_work_error, "Could not access the local account."));
+            }
+        });
     }
 
     @Override

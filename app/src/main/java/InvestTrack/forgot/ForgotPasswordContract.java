@@ -24,7 +24,7 @@ public interface ForgotPasswordContract {
 
         void onCreateCalled();
 
-        void onResetPasswordClicked(String email, String password, String confirmPassword);
+        void onResetPasswordClicked(String email, String code, String password, String confirmPassword);
 
         void onBackButtonPressed();
 
@@ -32,8 +32,6 @@ public interface ForgotPasswordContract {
     }
 
     interface Model {
-        boolean userExistsByEmail(String email);
-
-        boolean resetPassword(String email, String password);
+        boolean resetPassword(String email, String code, String password);
     }
 }

@@ -6,6 +6,7 @@ import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 import InvestTrack.data.UserEntity;
+import InvestTrack.utils.AccountWork;
 import InvestTrack.utils.InputValidator;
 import com.tuempresa.investtrack.R;
 
@@ -15,6 +16,7 @@ public class LoginPresenter implements LoginContract.Presenter {
     private final Context context;
     private WeakReference<LoginContract.View> view;
     private LoginContract.Model model;
+    private boolean working;
 
     public LoginPresenter(Context context) {
         this.context = context;
@@ -37,6 +39,7 @@ public class LoginPresenter implements LoginContract.Presenter {
 
     @Override
     public void onLoginClicked(String email, String password) {
+        if (working) return;
         String normalizedEmail = InputValidator.normalize(email);
         String normalizedPassword = InputValidator.normalize(password);
 
@@ -48,31 +51,42 @@ public class LoginPresenter implements LoginContract.Presenter {
             return;
         }
 
-        UserEntity user = model.authenticateUser(normalizedEmail, normalizedPassword);
-        if (user == null) {
-            currentView().showError(getString(
-                    R.string.login_error_invalid_credentials,
-                    "Enter a valid email and a password with at least 6 characters."
-            ));
-            return;
-        }
-
-        model.setLoggedIn(user.id);
-        currentView().navigateToHomeScreen();
+        working = true;
+        AccountWork.submit(() -> model.authenticateUser(normalizedEmail, normalizedPassword), user -> {
+            working = false;
+            LoginContract.View target = view.get();
+            if (target == null) return;
+            if (user == null) {
+                target.showError(getString(
+                        R.string.login_error_invalid_credentials,
+                        "Enter a valid email and a password with at least 6 characters."
+                ));
+                return;
+            }
+            model.setLoggedIn(user.id);
+            target.navigateToHomeScreen();
+        }, () -> {
+            working = false;
+            LoginContract.View target = view.get();
+            if (target != null) {
+                target.showError(getString(R.string.account_work_error, "Could not access the local account."));
+            }
+        });
     }
 
     @Override
     public void onRegisterClicked() {
-        currentView().navigateToRegisterScreen();
+        if (!working) currentView().navigateToRegisterScreen();
     }
 
     @Override
     public void onForgotPasswordClicked() {
-        currentView().navigateToForgotPasswordScreen();
+        if (!working) currentView().navigateToForgotPasswordScreen();
     }
 
     @Override
     public void onGuestModeClicked() {
+        if (working) return;
         model.enableGuestMode();
         currentView().navigateToHomeScreen();
     }

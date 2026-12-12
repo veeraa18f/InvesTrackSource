@@ -2,8 +2,6 @@ package InvestTrack.register;
 
 import java.lang.ref.WeakReference;
 
-import InvestTrack.data.UserEntity;
-
 /** Define las operaciones de la vista, el presentador y el modelo al registrar un usuario. */
 public interface RegisterContract {
 
@@ -14,7 +12,7 @@ public interface RegisterContract {
 
         void showError(String message);
 
-        void showSuccess(String message);
+        void showRecoveryCode(String code);
 
         void navigateToPreviousScreen();
     }
@@ -34,6 +32,6 @@ public interface RegisterContract {
     }
 
     interface Model {
-        UserEntity createUser(String name, String email, String password);
+        String registerUser(String name, String email, String password);
     }
 }

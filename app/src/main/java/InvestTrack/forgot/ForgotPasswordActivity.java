@@ -14,6 +14,7 @@ import java.lang.ref.WeakReference;
 public class ForgotPasswordActivity extends AppCompatActivity implements ForgotPasswordContract.View {
 
     private EditText emailInput;
+    private EditText recoveryInput;
     private EditText passwordInput;
     private EditText confirmPasswordInput;
     private ForgotPasswordContract.Presenter presenter;
@@ -24,6 +25,7 @@ public class ForgotPasswordActivity extends AppCompatActivity implements ForgotP
         setContentView(R.layout.activity_forgot_password);
 
         emailInput = findViewById(R.id.input_forgot_email);
+        recoveryInput = findViewById(R.id.input_forgot_recovery);
         passwordInput = findViewById(R.id.input_forgot_password);
         confirmPasswordInput = findViewById(R.id.input_forgot_confirm_password);
 
@@ -35,6 +37,7 @@ public class ForgotPasswordActivity extends AppCompatActivity implements ForgotP
         findViewById(R.id.btn_forgot_submit).setOnClickListener(view ->
                 presenter.onResetPasswordClicked(
                         emailInput.getText().toString(),
+                        recoveryInput.getText().toString(),
                         passwordInput.getText().toString(),
                         confirmPasswordInput.getText().toString()
                 ));

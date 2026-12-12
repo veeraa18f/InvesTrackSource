@@ -3,19 +3,18 @@ package InvestTrack.register;
 import android.content.Context;
 
 import InvestTrack.data.InvestTrackRepository;
-import InvestTrack.data.UserEntity;
 
 /** Consulta y crea cuentas locales mediante el repositorio. */
 public class RegisterModel implements RegisterContract.Model {
 
-    private final InvestTrackRepository repository;
+    private final Context context;
 
     public RegisterModel(Context context) {
-        repository = InvestTrackRepository.getInstance(context);
+        this.context = context.getApplicationContext();
     }
 
     @Override
-    public UserEntity createUser(String name, String email, String password) {
-        return repository.createUser(name, email, password);
+    public String registerUser(String name, String email, String password) {
+        return InvestTrackRepository.getInstance(context).registerUser(name, email, password);
     }
 }

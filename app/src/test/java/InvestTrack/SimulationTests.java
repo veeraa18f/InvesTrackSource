@@ -24,6 +24,7 @@ import InvestTrack.data.InvestTrackRepository.TradeError;
 import InvestTrack.data.InvestTrackRepository.TradePreview;
 import InvestTrack.data.MarketQuote;
 import InvestTrack.data.SimulatedPortfolio;
+import InvestTrack.simulation.PracticeMarket;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(application = InvestTrack.app.InvestTrackApplication.class, sdk = 34)
@@ -120,6 +121,32 @@ public class SimulationTests {
         assertTrue(repository.getMarketStocks().stream().anyMatch(asset -> asset.getId().equals(bitcoinFund.getId())));
         assertTrue(repository.addAsset(DEMO, "Bitcoin", "BTC", "Crypto", 10, 1, 10));
         assertEquals("Crypto", repository.getAllAssets(DEMO).get(0).getType());
+    }
+
+    @Test
+    public void practiceUsesStableLocalPricesAndProducesTheExpectedPortfolio() {
+        Asset stock = repository.registerMarketStock(PracticeMarket.SYMBOL, PracticeMarket.NAME);
+        MarketQuote opening = PracticeMarket.quote(repository, stock, false);
+        assertEquals("200.00", opening.price);
+        TradePreview buy = repository.previewTrade(GUEST, opening, true, 250_000);
+        assertEquals(95_000, buy.resultingBalanceCents);
+        assertTrue(repository.confirmTrade(GUEST, "practice-buy", buy, "Initial decision"));
+
+        MarketQuote updated = PracticeMarket.quote(repository, stock, true);
+        assertEquals("220.00", updated.price);
+        assertEquals("220.00", PracticeMarket.quote(repository, stock, false).price);
+        assertEquals(TradeError.HOLDINGS, repository.previewTrade(GUEST, updated, false, 1_000_000).error);
+        TradePreview sell = repository.previewTrade(GUEST, updated, false, 100_000);
+        assertTrue(repository.confirmTrade(GUEST, "practice-sell", sell, ""));
+
+        SimulatedPortfolio after = repository.getSimulatedPortfolio(GUEST);
+        assertEquals(97_200, after.balanceCents);
+        assertEquals(200, after.realizedCents);
+        assertEquals(150_000, after.position(stock.getId()).quantityMicros);
+        assertEquals(3_000, after.position(stock.getId()).costCents);
+        assertEquals(TradeError.AMOUNT, repository.previewTrade(GUEST, updated, false, 1).error);
+        assertEquals(2, after.trades.size());
+        assertTrue(repository.getMarketQuote(repository.getMarketStock("aapl")) == null);
     }
 
     private void trade(String requestId, String price, boolean buy, long quantityMicros) {

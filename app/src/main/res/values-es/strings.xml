@@ -113,7 +113,7 @@
     <string name="register_hint_password">Contraseña</string>
     <string name="action_register">Crear cuenta</string>
     <string name="forgot_title">Restablecer contraseña</string>
-    <string name="forgot_subtitle">Introduce el email de tu cuenta y elige una nueva contraseña.</string>
+    <string name="forgot_subtitle">Introduce el correo de la cuenta y el código de recuperación. Después, elige una contraseña nueva.</string>
     <string name="forgot_hint_new_password">Nueva contraseña</string>
     <string name="forgot_hint_confirm_password">Confirmar nueva contraseña</string>
     <string name="action_reset_password">Restablecer contraseña</string>
@@ -172,4 +172,17 @@
         <item>Inglés</item>
         <item>Español</item>
     </string-array>
+
+    <string name="practice_open">Ejercicio sin Internet</string>
+    <string name="practice_source">Precio ficticio del ejercicio · USD.</string>
+    <string name="practice_advance">Simular subida a 220 USD</string>
+
+    <string name="recovery_code_hint">Código de recuperación</string>
+    <string name="recovery_code_message">Guarda este código en un lugar seguro. Lo necesitarás para cambiar la contraseña local.\n\n%1$s</string>
+    <string name="recovery_code_invalid">Revisa el correo y el código de recuperación.</string>
+    <string name="recovery_code_replace">Generar un nuevo código de recuperación</string>
+    <string name="account_work_error">No se pudo acceder a la cuenta local.</string>
+    <string name="recovery_code_confirm">¿Generar un nuevo código? Sustituirá al anterior.</string>
+    <string name="practice_prepare">Cargar precio del ejercicio</string>
+    <string name="practice_error">No se pudo guardar el precio del ejercicio. Vuelve a intentarlo.</string>
 </resources>

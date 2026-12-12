@@ -28,6 +28,9 @@ public class UserEntity {
     @ColumnInfo(name = "password")
     public final String password;
 
+    @ColumnInfo(name = "recovery_hash")
+    public final String recoveryHash;
+
     @NonNull
     @ColumnInfo(name = "name")
     public final String name;
@@ -43,6 +46,7 @@ public class UserEntity {
             @NonNull String id,
             @NonNull String email,
             @NonNull String password,
+            String recoveryHash,
             @NonNull String name,
             @NonNull String phone,
             int profilePhotoIndex
@@ -50,6 +54,7 @@ public class UserEntity {
         this.id = id;
         this.email = email;
         this.password = password;
+        this.recoveryHash = recoveryHash;
         this.name = name;
         this.phone = phone;
         this.profilePhotoIndex = profilePhotoIndex;

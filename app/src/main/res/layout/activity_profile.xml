@@ -148,6 +148,18 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/btn_profile_recovery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/button_height"
+            android:layout_marginTop="@dimen/spacing_lg"
+            android:background="@drawable/bg_button_secondary"
+            android:backgroundTint="@null"
+            android:text="@string/recovery_code_replace"
+            android:textAllCaps="false"
+            android:textColor="@color/colorTextPrimary" />
+
+        <Button
             android:id="@+id/btn_profile_logout"
             android:layout_width="match_parent"
             android:layout_height="@dimen/button_height"

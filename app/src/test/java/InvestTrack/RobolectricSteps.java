@@ -38,6 +38,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import InvestTrack.app.AppMediator;
 import InvestTrack.app.DetailToManageState;
@@ -59,6 +60,7 @@ import InvestTrack.manage.ManageInvestmentActivity;
 import InvestTrack.profile.EditProfileActivity;
 import InvestTrack.profile.ProfileActivity;
 import InvestTrack.register.RegisterActivity;
+import InvestTrack.utils.AccountWork;
 import InvestTrack.utils.AppPreferences;
 
 public class RobolectricSteps {
@@ -278,6 +280,7 @@ public class RobolectricSteps {
 
     public void pulsamosLogin() {
         loginCtrl.get().findViewById(R.id.login_button).performClick();
+        awaitAccountWork();
     }
 
     public void pulsamosSignupDesdeLogin() {
@@ -300,6 +303,12 @@ public class RobolectricSteps {
 
     public void pulsamosCrearCuenta() {
         registerCtrl.get().findViewById(R.id.btn_register_submit).performClick();
+        awaitAccountWork();
+        if (org.robolectric.shadows.ShadowDialog.getLatestDialog() instanceof androidx.appcompat.app.AlertDialog dialog
+                && dialog.isShowing()) {
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+        }
     }
 
     public void escribimosForgot(String email, String password, String confirmPassword) {
@@ -308,8 +317,26 @@ public class RobolectricSteps {
         setText(forgotCtrl.get(), R.id.input_forgot_confirm_password, confirmPassword);
     }
 
+    public void escribimosCodigoRecuperacion(String code) {
+        setText(forgotCtrl.get(), R.id.input_forgot_recovery, code);
+    }
+
+    public String generamosCodigoRecuperacionParaDemo() {
+        return repository().renewRecoveryCode(InvestTrackRepository.DEMO_USER_ID);
+    }
+
     public void pulsamosResetPassword() {
         forgotCtrl.get().findViewById(R.id.btn_forgot_submit).performClick();
+        awaitAccountWork();
+    }
+
+    private void awaitAccountWork() {
+        try {
+            AccountWork.submit(() -> null, unused -> {}, () -> {}).get(12, TimeUnit.SECONDS);
+            shadowOf(Looper.getMainLooper()).idle();
+        } catch (Exception exception) {
+            throw new AssertionError("Account work did not finish", exception);
+        }
     }
 
     public void buscamosEnHome(String query) {

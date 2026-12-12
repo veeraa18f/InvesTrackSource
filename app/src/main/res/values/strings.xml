@@ -121,7 +121,7 @@
     <string name="register_hint_password">Password</string>
     <string name="action_register">Create account</string>
     <string name="forgot_title">Reset password</string>
-    <string name="forgot_subtitle">Enter your account email and choose a new password.</string>
+    <string name="forgot_subtitle">Enter your account email and recovery code, then choose a new password.</string>
     <string name="forgot_hint_new_password">New password</string>
     <string name="forgot_hint_confirm_password">Confirm new password</string>
     <string name="action_reset_password">Reset password</string>
@@ -180,4 +180,17 @@
         <item>English</item>
         <item>Spanish</item>
     </string-array>
+
+    <string name="practice_open">Offline practice</string>
+    <string name="practice_source">Fictional practice price · USD.</string>
+    <string name="practice_advance">Simulate increase to 220 USD</string>
+
+    <string name="recovery_code_hint">Recovery code</string>
+    <string name="recovery_code_message">Keep this code somewhere safe. You will need it to reset the local password.\n\n%1$s</string>
+    <string name="recovery_code_invalid">Check the email and recovery code.</string>
+    <string name="recovery_code_replace">Generate a new recovery code</string>
+    <string name="account_work_error">Could not access the local account.</string>
+    <string name="recovery_code_confirm">Create a new code? The previous code will stop working.</string>
+    <string name="practice_prepare">Load practice price</string>
+    <string name="practice_error">Could not save the practice price. Try again.</string>
 </resources>

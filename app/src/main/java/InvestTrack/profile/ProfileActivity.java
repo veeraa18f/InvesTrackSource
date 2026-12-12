@@ -2,6 +2,7 @@ package InvestTrack.profile;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,9 +13,13 @@ import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.tuempresa.investtrack.R;
+import InvestTrack.data.InvestTrackRepository;
 import InvestTrack.login.LoginActivity;
 import InvestTrack.profile.EditProfileActivity;
+import InvestTrack.utils.AccountWork;
+import InvestTrack.utils.AppPreferences;
 import InvestTrack.utils.BottomNavHelper;
+import InvestTrack.utils.RecoveryDialog;
 
 import java.lang.ref.WeakReference;
 
@@ -57,6 +62,9 @@ public class ProfileActivity extends AppCompatActivity implements ProfileContrac
         darkModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
                 presenter.onDarkModeChanged(isChecked));
 
+        View recovery = findViewById(R.id.btn_profile_recovery);
+        recovery.setVisibility(AppPreferences.isGuestMode(this) ? View.GONE : View.VISIBLE);
+        recovery.setOnClickListener(this::confirmRecoveryRenewal);
         findViewById(R.id.btn_profile_logout).setOnClickListener(view ->
                 presenter.onLogoutClicked());
 
@@ -91,6 +99,28 @@ public class ProfileActivity extends AppCompatActivity implements ProfileContrac
         profileEmailText.setText(viewModel.email);
         profilePhoneText.setText(viewModel.phone);
         darkModeSwitch.setChecked(viewModel.darkModeEnabled);
+    }
+
+    private void confirmRecoveryRenewal(View button) {
+        new AlertDialog.Builder(this).setMessage(R.string.recovery_code_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    button.setEnabled(false);
+                    AccountWork.submit(() -> InvestTrackRepository.getInstance(this)
+                                    .renewRecoveryCode(AppPreferences.getActiveUserId(this)),
+                            code -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                button.setEnabled(true);
+                                if (code != null) RecoveryDialog.show(this, code, () -> {});
+                                else showError(getString(R.string.account_work_error));
+                            },
+                            () -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                button.setEnabled(true);
+                                showError(getString(R.string.account_work_error));
+                            });
+                })
+                .show();
     }
 
     @Override

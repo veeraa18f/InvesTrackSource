@@ -167,7 +167,7 @@ public final class LiveMarket {
     private Map<String, String> asSymbols(Collection<Asset> stocks) {
         Map<String, String> result = new LinkedHashMap<>();
         for (Asset stock : stocks) {
-            if ("Stock".equals(stock.getType())) {
+            if ("Stock".equals(stock.getType()) && !PracticeMarket.SYMBOL.equals(stock.getTicker())) {
                 result.put(stock.getTicker(), stock.getId());
             }
         }
@@ -340,6 +340,12 @@ public final class LiveMarket {
             schedule(0);
         }
         changeStatus(status);
+    }
+
+    void publishPracticeQuote(MarketQuote quote) {
+        if (useQuote(quote)) {
+            changeStatus(status);
+        }
     }
 
     private boolean useQuote(MarketQuote quote) {

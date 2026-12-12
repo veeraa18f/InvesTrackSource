@@ -22,6 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
@@ -52,6 +55,8 @@ class MarketAssetActivity : SimulationActivity() {
     private var noteInput by mutableStateOf("")
     private var preview by mutableStateOf<TradePreview?>(null)
     private var saving by mutableStateOf(false)
+    private var preparingPractice by mutableStateOf(false)
+    private var practiceError by mutableStateOf(false)
     private var calculating: Job? = null
     private val listener = LiveMarket.Listener { values, state -> quotes = values; status = state }
 
@@ -85,7 +90,22 @@ class MarketAssetActivity : SimulationActivity() {
                     Text(quote?.let { usd(it.amount()) } ?: stringResource(R.string.market_no_quote),
                         style = MaterialTheme.typography.headlineMedium)
                     if (quote != null) Text(stringResource(R.string.market_last_trade, quoteDate(quote.timestamp)))
-                    MarketStatus(status, feed::retry)
+                    if (stock.ticker == PracticeMarket.SYMBOL) {
+                        Text(stringResource(R.string.practice_source))
+                        if (practiceError) {
+                            Text(stringResource(R.string.practice_error), color = MaterialTheme.colorScheme.error)
+                        }
+                        if (quote == null || PracticeMarket.canAdvance(quote)) {
+                            OutlinedButton(
+                                onClick = { preparePractice(stock, quote != null) },
+                                enabled = !preparingPractice
+                            ) {
+                                Text(stringResource(if (quote == null) R.string.practice_prepare else R.string.practice_advance))
+                            }
+                        }
+                    } else {
+                        MarketStatus(status, feed::retry)
+                    }
                 }
                 SimulationCard {
                     val owned = summary.position(stock.id).quantityMicros
@@ -121,7 +141,11 @@ class MarketAssetActivity : SimulationActivity() {
                                 Text(stringResource(R.string.simulation_trade_total,
                                     cash(shown.amountCents), cash(shown.resultingBalanceCents)))
                             } else if (shown != null) {
-                                Text(tradeError(shown.error), color = MaterialTheme.colorScheme.error)
+                                Text(
+                                    tradeError(shown.error),
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                             OutlinedTextField(noteInput, { noteInput = it }, enabled = !saving, maxLines = 3,
                                 label = { Text(stringResource(R.string.simulation_optional_note)) })
@@ -148,6 +172,9 @@ class MarketAssetActivity : SimulationActivity() {
                 return@launch
             }
             asset = stock
+            if (stock.ticker == PracticeMarket.SYMBOL) {
+                preparePractice(stock, false)
+            }
             refreshPortfolio()
             feed.updateStocks(listener, listOf(stock))
         }
@@ -182,6 +209,24 @@ class MarketAssetActivity : SimulationActivity() {
         }
         portfolio = snapshot
         favorite = starred
+    }
+
+    private fun preparePractice(stock: Asset, nextStage: Boolean) {
+        if (preparingPractice) return
+        preparingPractice = true
+        practiceError = false
+        lifecycleScope.launch {
+            try {
+                val practice = withContext(Dispatchers.IO) {
+                    PracticeMarket.quote(repository, stock, nextStage)
+                }
+                feed.publishPracticeQuote(practice)
+            } catch (_: IllegalStateException) {
+                practiceError = true
+            } finally {
+                preparingPractice = false
+            }
+        }
     }
 
     private fun toggleFavorite(assetId: String) {

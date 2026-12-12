@@ -263,10 +263,22 @@ public class InvestTrackRepository {
         if (!hasText(email) || !hasText(password)) {
             return null;
         }
-        return execute(() -> userDao.authenticate(normalizeEmail(email), password));
+        return execute(() -> {
+            UserEntity user = userDao.getUserByEmail(normalizeEmail(email));
+            return user != null && LocalCredentials.passwordMatches(password, user.password) ? user : null;
+        });
     }
 
     public UserEntity createUser(String name, String email, String password) {
+        return createUser(name, email, password, null);
+    }
+
+    public String registerUser(String name, String email, String password) {
+        String code = LocalCredentials.newRecoveryCode();
+        return createUser(name, email, password, code) == null ? null : code;
+    }
+
+    private UserEntity createUser(String name, String email, String password, String recoveryCode) {
         if (!hasText(name) || !hasText(email) || !hasText(password)) {
             return null;
         }
@@ -279,10 +291,12 @@ public class InvestTrackRepository {
                     return null;
                 }
 
+                String id = UUID.randomUUID().toString();
                 UserEntity createdUser = new UserEntity(
-                        UUID.randomUUID().toString(),
+                        id,
                         normalizedEmail,
-                        password,
+                        LocalCredentials.passwordHash(password),
+                        recoveryCode == null ? null : LocalCredentials.recoveryHash(id, recoveryCode),
                         normalizedName,
                         "+34 600 000 000",
                         1
@@ -311,13 +325,26 @@ public class InvestTrackRepository {
         return execute(() -> userDao.getUserByEmail(normalizedEmail) != null);
     }
 
-    public boolean resetPassword(String email, String newPassword) {
-        if (!hasText(email) || !hasText(newPassword)) {
+    public boolean resetPassword(String email, String recoveryCode, String newPassword) {
+        if (!hasText(email) || !hasText(recoveryCode) || !hasText(newPassword)) {
             return false;
         }
+        return execute(() -> {
+            UserEntity user = userDao.getUserByEmail(normalizeEmail(email));
+            return user != null && LocalCredentials.recoveryMatches(user.id, recoveryCode, user.recoveryHash)
+                    && userDao.updatePassword(user.id, LocalCredentials.passwordHash(newPassword)) > 0;
+        });
+    }
 
-        String normalizedEmail = normalizeEmail(email);
-        return execute(() -> userDao.updatePassword(normalizedEmail, newPassword) > 0);
+    public String renewRecoveryCode(String userId) {
+        if (!hasText(userId) || GUEST_USER_ID.equals(userId)) {
+            return null;
+        }
+        return execute(() -> {
+            String code = LocalCredentials.newRecoveryCode();
+            return userDao.updateRecoveryHash(userId, LocalCredentials.recoveryHash(userId, code)) > 0
+                    ? code : null;
+        });
     }
 
     public boolean updateUserProfile(String userId, String name, String phone, String email) {
@@ -502,7 +529,7 @@ public class InvestTrackRepository {
                     validation = TradeError.HOLDINGS;
                 } else {
                     amount = SimulatedPortfolio.amountCents(quote.amount(), quantityMicros);
-                    if (amount < 0 || (buy && amount == 0)) {
+                    if (amount <= 0) {
                         validation = TradeError.AMOUNT;
                     } else if (buy && amount > balance) {
                         validation = TradeError.CASH;
@@ -538,7 +565,8 @@ public class InvestTrackRepository {
                 new UserEntity(
                         GUEST_USER_ID,
                         "guest@investtrack.app",
-                        "guest123",
+                        "!",
+                        null,
                         "Guest investor",
                         "+34 600 000 000",
                         1
@@ -546,7 +574,8 @@ public class InvestTrackRepository {
                 new UserEntity(
                         DEMO_USER_ID,
                         "demo@investtrack.app",
-                        "password",
+                        LocalCredentials.DEMO_PASSWORD_HASH,
+                        null,
                         "Demo investor",
                         "+34 600 000 000",
                         1
