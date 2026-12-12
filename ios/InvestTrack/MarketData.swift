@@ -19,12 +19,28 @@ struct Quote: Decodable, Equatable {
     var date: Date { Date(timeIntervalSince1970: TimeInterval(timestamp)) }
 }
 
+// Los precios del ejercicio están aislados por símbolo y nunca se solicitan al proveedor.
+enum PracticeMarket {
+    static let stock = Stock(id: "PEM-LAB", name: "PEM Lab")
+    private static let openingTime: Int64 = 1_768_230_000
+
+    static func quote(nextStage: Bool) -> Quote {
+        Quote(symbol: stock.id, currency: "USD", close: nextStage ? "220.00" : "200.00",
+              timestamp: openingTime + (nextStage ? 60 : 0))
+    }
+
+    static func canAdvance(_ current: CachedQuote?) -> Bool {
+        current?.date == quote(nextStage: false).date
+    }
+}
+
 struct QuoteSnapshot {
     let close: String
     let date: Date
     var price: Decimal? { Decimal(string: close, locale: Locale(identifier: "en_US_POSIX")) }
 }
 
+// Conserva en SwiftData el último precio válido y la hora de cada símbolo. Se comparte entre sesiones.
 @Model
 final class CachedQuote {
     @Attribute(.unique) var symbol: String
@@ -41,6 +57,7 @@ final class CachedQuote {
     var snapshot: QuoteSnapshot { QuoteSnapshot(close: close, date: date) }
 }
 
+// Guarda un favorito asociado al identificador de su cuenta.
 @Model
 final class FavoriteStock {
     var symbol: String
@@ -56,6 +73,7 @@ final class FavoriteStock {
     var stock: Stock { Stock(id: symbol, name: name) }
 }
 
+// Registra una operación simulada con el precio aplicado, los importes, la nota y su propietario.
 @Model
 final class LocalTrade {
     @Attribute(.unique) var requestID: UUID
@@ -88,6 +106,7 @@ final class LocalTrade {
     }
 }
 
+// Recalcula saldo, posiciones y resultado realizado en orden cronológico desde el saldo inicial.
 struct Ledger {
     var cash = TradeRules.initialCash
     var realized: Int64 = 0
@@ -113,6 +132,7 @@ struct Ledger {
     }
 }
 
+// Combina los símbolos destacados y los listados empaquetados con la aplicación.
 enum StockCatalog {
     static let logos = [
         "AAPL": "apple", "AMZN": "amazon", "COST": "costco", "DIS": "disney",
@@ -166,9 +186,13 @@ enum StockCatalog {
             } }) { return 5 }
             return nil
         }
-        return entries.compactMap { stock in rank(stock).map { (stock, $0) } }
-            .sorted { $0.1 == $1.1 ? $0.0.id < $1.0.id : $0.1 < $1.1 }
-            .prefix(24).map { $0.0 }
+        let matches: [(stock: Stock, rank: Int)] = entries.compactMap { stock in
+            rank(stock).map { (stock, $0) }
+        }
+        let sorted = matches.sorted {
+            $0.rank == $1.rank ? $0.stock.id < $1.stock.id : $0.rank < $1.rank
+        }
+        return sorted.prefix(24).map(\.stock)
     }
 
     private static func words(in text: String) -> [String] {
@@ -208,6 +232,7 @@ enum QuoteError: Error {
     }
 }
 
+// Consulta Twelve Data por HTTPS, valida la respuesta y controla el ritmo de peticiones.
 actor QuoteService {
     static let shared = QuoteService()
     private var nextRequest = Date.distantPast
@@ -227,6 +252,7 @@ actor QuoteService {
                           URLQueryItem(name: "interval", value: "1min"),
                           URLQueryItem(name: "country", value: "United States")]
         var request = URLRequest(url: url.url!, timeoutInterval: 12)
+        // La clave viaja en la cabecera de la petición. La sesión efímera evita una caché HTTP persistente.
         request.setValue("apikey " + (key ?? "demo"), forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await session.data(for: request)
@@ -272,6 +298,7 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
     }
 }
 
+// La clave se guarda como elemento del llavero, accesible desde la configuración de Mercado.
 enum MarketKey {
     private static let service = "InvestTrack.TwelveData"
 
@@ -286,6 +313,7 @@ enum MarketKey {
     static func clear() -> Bool { Keychain.clear(service: service, account: "apiKey") }
 }
 
+// Centraliza la lectura, escritura y borrado de los elementos del llavero que usa la app.
 enum Keychain {
     private static func query(_ service: String, _ account: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
@@ -343,6 +371,7 @@ final class MarketUpdates: ObservableObject {
     }
 
     func refresh(_ symbol: String, context: ModelContext, force: Bool = false) async throws {
+        guard symbol != PracticeMarket.stock.id else { return }
         guard online else { throw QuoteError.offline }
         let key = MarketKey.read()
         guard key != nil || symbol == "AAPL" else { throw QuoteError.needsKey }
@@ -353,7 +382,18 @@ final class MarketUpdates: ObservableObject {
         let received = try await QuoteService.shared.fetch(symbol, key: key)
         try Task.checkCancellation()
         guard keyVersion == version else { throw CancellationError() }
+        try store(received, context: context)
+        lastSuccess[symbol] = .now
+    }
+
+    func preparePractice(context: ModelContext, nextStage: Bool = false) throws {
+        try store(PracticeMarket.quote(nextStage: nextStage), context: context)
+    }
+
+    private func store(_ received: Quote, context: ModelContext) throws {
+        let symbol = received.symbol
         let descriptor = FetchDescriptor<CachedQuote>(predicate: #Predicate { $0.symbol == symbol })
+        // Solo una cotización con una fecha igual o posterior sustituye el valor conservado.
         if let current = try context.fetch(descriptor).first {
             if received.date >= current.date {
                 current.close = received.close
@@ -364,10 +404,10 @@ final class MarketUpdates: ObservableObject {
         }
         do { try context.save() }
         catch { context.rollback(); throw error }
-        lastSuccess[symbol] = .now
     }
 }
 
+// Solicita actualizaciones en primer plano mientras la pestaña correspondiente está visible.
 struct LiveQuotes: ViewModifier {
     let symbols: [String]
     @Environment(\.scenePhase) private var scene
@@ -382,7 +422,7 @@ struct LiveQuotes: ViewModifier {
             do {
                 try await Task.sleep(for: .milliseconds(500))
                 while !Task.isCancelled {
-                    for symbol in symbols {
+                    for symbol in symbols where symbol != PracticeMarket.stock.id {
                         try Task.checkCancellation()
                         do { try await market.refresh(symbol, context: context) }
                         catch QuoteError.invalidKey { return }

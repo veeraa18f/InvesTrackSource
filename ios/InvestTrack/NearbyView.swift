@@ -2,6 +2,7 @@ import CoreLocation
 import MapKit
 import SwiftUI
 
+// MapKit dibuja el mapa y la app consulta los puntos de interés del área visible.
 struct NearbyView: View {
     private static let firstRegion = region(around: CLLocationCoordinate2D(latitude: 28.128, longitude: -15.433))
     @State private var camera: MapCameraPosition = .region(NearbyView.firstRegion)
@@ -107,6 +108,7 @@ struct NearbyView: View {
         status = "Puedes buscar lugares en el área visible."
     }
 
+    // Convierte el nombre de la ciudad en coordenadas antes de consultar los puntos de interés.
     @MainActor private func findCity() async {
         let query = city.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty, !findingCity, !finding else { return }
@@ -128,6 +130,7 @@ struct NearbyView: View {
         }
     }
 
+    // Consulta el rectángulo visible y aplica el filtro de la pantalla sobre los resultados.
     @MainActor private func search() async {
         guard !finding, !findingCity, market.online else { return }
         guard let bounds = MapBounds(region: visible) else {
@@ -190,6 +193,7 @@ struct NearbyPlace: Identifiable {
     var titleText: Text { name.isEmpty ? Text(kind.title) : Text(verbatim: name) }
 }
 
+// Valida el área antes de consultar Overpass y la divide si cruza el antimeridiano.
 struct MapBounds {
     let boxes: [String]
 
@@ -222,6 +226,7 @@ actor NearbyPlaces {
         "https://overpass.private.coffee/api/interpreter",
         "https://overpass-api.de/api/interpreter"
     ]
+    // Mantiene en memoria hasta doce áreas. Solo reutiliza una respuesta si tiene menos de cinco minutos.
     private var recent: [String: (date: Date, places: [NearbyPlace])] = [:]
 
     func find(_ bounds: MapBounds) async throws -> [NearbyPlace] {
@@ -233,6 +238,7 @@ actor NearbyPlaces {
         ]
         let clauses = bounds.boxes.flatMap { box in selectors.map { $0 + box + ";" } }.joined()
         let query = "[out:json][timeout:8];(" + clauses + ");out center 300;"
+        // Prueba el siguiente servidor si el actual falla o devuelve una respuesta inválida.
         for endpoint in endpoints {
             try Task.checkCancellation()
             var components = URLComponents(string: endpoint)!
@@ -258,6 +264,7 @@ actor NearbyPlaces {
         throw URLError(.cannotLoadFromNetwork)
     }
 
+    // Convierte nodos y centros de OpenStreetMap en marcadores y clasifica su tipo.
     static func parse(_ data: Data) throws -> [NearbyPlace] {
         let payload = try JSONDecoder().decode(Payload.self, from: data)
         guard payload.remark == nil else { throw URLError(.cannotParseResponse) }

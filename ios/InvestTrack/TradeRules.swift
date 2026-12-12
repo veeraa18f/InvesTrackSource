@@ -1,5 +1,6 @@
 import Foundation
 
+// Agrupa la cantidad y el coste acumulado de una posición.
 struct Holding {
     var shares: Int64 = 0
     var cost: Int64 = 0
@@ -16,6 +17,7 @@ enum TradeError: Error, Equatable {
     case amount
 }
 
+// Contiene el importe, el coste imputado y el saldo resultante de la operación.
 struct TradePreview {
     let amount: Int64
     let cost: Int64
@@ -37,6 +39,7 @@ enum TradeRules {
         return wholeNumber(amount * Decimal(sharesPerUnit))
     }
 
+    // Rechaza operaciones inválidas y reparte proporcionalmente el coste al vender parte de una posición.
     static func preview(cash: Int64, holding: Holding, buy: Bool, shares: Int64,
                         price: Decimal) throws -> TradePreview {
         guard shares > 0 else { throw TradeError.quantity }
@@ -59,6 +62,7 @@ enum TradeRules {
         return wholeNumber(price * Decimal(shares) * 100 / Decimal(sharesPerUnit))
     }
 
+    // Redondea decimales a la unidad de almacenamiento y comprueba el rango de Int64.
     private static func wholeNumber(_ value: Decimal) -> Int64? {
         guard !value.isNaN, value >= 0, value <= Decimal(Int64.max) else { return nil }
         var source = value

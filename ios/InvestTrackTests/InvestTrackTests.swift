@@ -1,4 +1,5 @@
 import MapKit
+import SwiftData
 import XCTest
 @testable import InvestTrack
 
@@ -24,6 +25,47 @@ final class InvestTrackTests: XCTestCase {
                                             price: Decimal(string: "346.32")!)
         XCTAssertEqual(result.amount, 8_658)
         XCTAssertEqual(result.balance, 91_342)
+    }
+
+    @MainActor
+    func testPracticeUsesLocalPricesAndPreservesTheNewStage() throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: CachedQuote.self, configurations: config)
+        let context = ModelContext(container)
+        let market = MarketUpdates()
+
+        try market.preparePractice(context: context)
+        let initial = try XCTUnwrap(context.fetch(FetchDescriptor<CachedQuote>()).first)
+        XCTAssertEqual(initial.symbol, "PEM-LAB")
+        XCTAssertEqual(initial.price, Decimal(200))
+        XCTAssertTrue(PracticeMarket.canAdvance(initial))
+
+        let buy = try TradeRules.preview(cash: TradeRules.initialCash, holding: Holding(),
+                                        buy: true, shares: 250_000, price: try XCTUnwrap(initial.price))
+        XCTAssertEqual(buy.balance, 95_000)
+
+        try market.preparePractice(context: context, nextStage: true)
+        try market.preparePractice(context: context)
+        let stored = try XCTUnwrap(ModelContext(container).fetch(FetchDescriptor<CachedQuote>()).first)
+        let newPrice = try XCTUnwrap(stored.price)
+        XCTAssertEqual(newPrice, Decimal(220))
+        XCTAssertFalse(PracticeMarket.canAdvance(stored))
+
+        let holding = Holding(shares: 250_000, cost: buy.cost)
+        let sell = try TradeRules.preview(cash: buy.balance, holding: holding,
+                                         buy: false, shares: 100_000, price: newPrice)
+        XCTAssertEqual(sell.balance, 97_200)
+        XCTAssertEqual(sell.amount - sell.cost, 200)
+        XCTAssertEqual(try XCTUnwrap(TradeRules.cents(price: newPrice, shares: 150_000))
+                         - (holding.cost - sell.cost), 300)
+    }
+
+    func testSaleThatRoundsToZeroIsRejected() {
+        XCTAssertThrowsError(try TradeRules.preview(cash: 95_000,
+                                                   holding: Holding(shares: 250_000, cost: 5_000), buy: false,
+                                                   shares: 1, price: 220)) { error in
+            XCTAssertEqual(error as? TradeError, .amount)
+        }
     }
 
     func testCatalogPrioritizesExactSymbol() {

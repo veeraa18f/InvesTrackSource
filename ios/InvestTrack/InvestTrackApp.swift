@@ -14,6 +14,7 @@ struct InvestTrackApp: App {
     @AppStorage("appLanguage") private var language = "es"
     @State private var tab = AppTab.portfolio
 
+    // Crea las cinco pestañas tras el acceso e inyecta la sesión, la configuración y el estado de mercado.
     var body: some Scene {
         WindowGroup {
             Group {
@@ -50,6 +51,7 @@ struct InvestTrackApp: App {
             .modifier(BrandTint())
             .onChange(of: session.signedIn) { _, _ in tab = .portfolio }
         }
+        // SwiftData abre el almacén local para operaciones, favoritos y cotizaciones.
         .modelContainer(for: [CachedQuote.self, FavoriteStock.self, LocalTrade.self])
     }
 }
@@ -94,6 +96,7 @@ func quantity(_ shares: Int64) -> String {
         .formatted(.number.precision(.fractionLength(0...6)))
 }
 
+// Cruza el catálogo con las últimas cotizaciones guardadas para mostrar el listado de Mercado.
 struct MarketView: View {
     @Query private var prices: [CachedQuote]
     @State private var directory = StockCatalog.starters
@@ -106,6 +109,12 @@ struct MarketView: View {
         let cached = Dictionary(uniqueKeysWithValues: prices.map { ($0.symbol, $0) })
         let results = StockCatalog.filter(directory, by: search)
         List {
+            NavigationLink("Ejercicio sin Internet") {
+                MarketDetail(stock: PracticeMarket.stock)
+                    .onAppear { showingDetail = true }
+                    .onDisappear { showingDetail = false }
+            }
+            .accessibilityIdentifier("practice-open")
             OfflineRow()
             if MarketKey.read() == nil { Text("Demo de Apple. Añade tu clave en Datos.").font(.footnote) }
             if results.isEmpty { Text("No hay acciones que coincidan.").foregroundStyle(.secondary) }
@@ -121,7 +130,8 @@ struct MarketView: View {
         }
         .investTrackStyle()
         .navigationTitle("Mercado")
-        .searchable(text: $search, prompt: "Nombre o símbolo")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Nombre o símbolo")
         .toolbar { Button("Datos") { showKey = true } }
         .sheet(isPresented: $showKey) { KeyForm() }
         .task {
@@ -131,6 +141,7 @@ struct MarketView: View {
     }
 }
 
+// La ficha muestra precio y hora, permite marcar favoritos y abre el formulario de compra o venta.
 struct MarketDetail: View {
     let stock: Stock
     @Environment(\.modelContext) private var context
@@ -144,7 +155,9 @@ struct MarketDetail: View {
     @State private var loading = false
     @State private var status: LocalizedStringKey = "Consulta una cotización."
     @State private var ticket: TradeTicket?
+    @State private var failureInPractice = false
 
+    private var isPractice: Bool { stock.id == PracticeMarket.stock.id }
     private var quote: CachedQuote? { prices.first { $0.symbol == stock.id } }
     private var favorite: FavoriteStock? { favorites.first { $0.symbol == stock.id && $0.owner == session.owner } }
 
@@ -152,7 +165,7 @@ struct MarketDetail: View {
         let ledger = Ledger(trades: trades.filter { $0.owner == session.owner })
         Form {
             Section("Cotización") {
-                OfflineRow()
+                if !isPractice { OfflineRow() }
                 StockRow(stock: stock, price: nil)
                 if let quote, let price = quote.price {
                     Text(price.formatted(.currency(code: "USD"))).font(.title2)
@@ -160,10 +173,24 @@ struct MarketDetail: View {
                 } else {
                     Text("Sin cotización").foregroundStyle(.secondary)
                 }
-                if loading { ProgressView("Consultando precios…") }
-                else if market.online { Text(status) }
-                Button("Reintentar cotizaciones") { Task { await refresh(force: true) } }
-                    .disabled(loading || !market.online)
+                if isPractice {
+                    Text("Precio ficticio del ejercicio · USD.")
+                    if PracticeMarket.canAdvance(quote) {
+                        Button("Simular subida a 220 USD") { preparePractice(nextStage: true) }
+                            .accessibilityIdentifier("practice-advance")
+                    }
+                    if failureInPractice {
+                        Text("No se pudo guardar el cambio.").foregroundStyle(.red)
+                        if quote == nil {
+                            Button("Cargar precio del ejercicio") { preparePractice(nextStage: false) }
+                        }
+                    }
+                } else {
+                    if loading { ProgressView("Consultando precios…") }
+                    else if market.online { Text(status) }
+                    Button("Reintentar cotizaciones") { Task { await refresh(force: true) } }
+                        .disabled(loading || !market.online)
+                }
             }
             Section("Operación simulada") {
                 LabeledContent("Saldo ficticio disponible", value: money(ledger.cash))
@@ -180,9 +207,12 @@ struct MarketDetail: View {
         }
         .investTrackStyle()
         .navigationTitle(stock.name)
+        .task(id: stock.id) {
+            if isPractice { preparePractice(nextStage: false) }
+        }
         .task(id: MarketTask(online: market.online, active: scene == .active && quotesVisible,
                              version: market.keyVersion, symbols: [stock.id])) {
-            guard market.online, scene == .active, quotesVisible else { return }
+            guard !isPractice, market.online, scene == .active, quotesVisible else { return }
             while !Task.isCancelled {
                 await refresh()
                 do { try await Task.sleep(for: .seconds(60)) }
@@ -190,6 +220,15 @@ struct MarketDetail: View {
             }
         }
         .sheet(item: $ticket) { TradeForm(stock: stock, ticket: $0) }
+    }
+
+    @MainActor private func preparePractice(nextStage: Bool) {
+        do {
+            try market.preparePractice(context: context, nextStage: nextStage)
+            failureInPractice = false
+        } catch {
+            failureInPractice = true
+        }
     }
 
     @MainActor private func refresh(force: Bool = false) async {
@@ -208,6 +247,7 @@ struct MarketDetail: View {
         }
     }
 
+    // La orden conserva el precio y la hora que se mostraban al abrir el formulario.
     private func openTicket(buy: Bool) {
         guard let quote else { return }
         ticket = TradeTicket(buy: buy, quote: quote.snapshot)
@@ -230,6 +270,7 @@ struct TradeTicket: Identifiable {
     let quote: QuoteSnapshot
 }
 
+// La vista previa aplica las mismas reglas de saldo y cantidad que se usan para guardar la operación.
 struct TradeForm: View {
     let stock: Stock
     let ticket: TradeTicket
@@ -265,6 +306,7 @@ struct TradeForm: View {
                 }
                 Text(ticket.quote.date.formatted(date: .abbreviated, time: .shortened))
                 TextField("Número de acciones", text: $shares).keyboardType(.decimalPad)
+                    .accessibilityIdentifier("trade-quantity")
                 if case let .success(value) = preview {
                     LabeledContent("Importe", value: money(value.amount))
                     LabeledContent("Saldo resultante", value: money(value.balance))
@@ -274,6 +316,7 @@ struct TradeForm: View {
                 TextField("Nota opcional", text: $note, axis: .vertical)
                 if failure { Text("No se pudo guardar el cambio.").foregroundStyle(.red) }
                 Button("Confirmar operación", action: save).disabled((try? preview.get()) == nil)
+                    .accessibilityIdentifier("trade-confirm")
             }
             .navigationTitle(ticket.buy ? "Comprar" : "Vender")
             .investTrackStyle()
@@ -281,6 +324,7 @@ struct TradeForm: View {
         }
     }
 
+    // Cada formulario tiene un UUID para evitar duplicados. Si falla el guardado, se revierte el cambio.
     private func save() {
         guard let amount = TradeRules.parseShares(shares), let value = try? preview.get() else { return }
         if !trades.contains(where: { $0.requestID == ticket.id }) {
@@ -302,6 +346,7 @@ struct TradeForm: View {
     }
 }
 
+// Reconstruye la cartera de la sesión a partir del historial y valora las posiciones con los precios guardados.
 struct PortfolioView: View {
     let openMarket: () -> Void
     @Query(sort: \LocalTrade.created, order: .reverse) private var allTrades: [LocalTrade]
@@ -378,6 +423,7 @@ struct PortfolioView: View {
     }
 }
 
+// Edita la nota de una operación ya existente en el historial.
 struct NoteForm: View {
     let trade: LocalTrade
     @State var text: String
@@ -407,6 +453,7 @@ struct NoteForm: View {
     }
 }
 
+// Solo muestra favoritos de la cuenta activa. El invitado recibe un aviso para iniciar sesión.
 struct FavoritesView: View {
     @Query(sort: \FavoriteStock.symbol) private var allFavorites: [FavoriteStock]
     @Query private var prices: [CachedQuote]
@@ -458,6 +505,7 @@ private struct StockRow: View {
     }
 }
 
+// Gestiona la clave de Twelve Data mediante el llavero y solicita actualizar las cotizaciones.
 struct KeyForm: View {
     var showCancel = true
     @Environment(\.dismiss) private var dismiss

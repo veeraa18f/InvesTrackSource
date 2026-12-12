@@ -1,6 +1,7 @@
 import CryptoKit
 import SwiftUI
 
+// El perfil se serializa como JSON para el llavero. La contraseña y el código se representan mediante hashes.
 struct LocalProfile: Codable {
     let id: String
     let email: String
@@ -21,6 +22,7 @@ final class LocalSession: ObservableObject {
     @Published private(set) var profile: LocalProfile?
     @Published private(set) var signedIn = false
 
+    // UserDefaults recuerda la sesión. Los datos del perfil se recuperan del llavero.
     init() {
         let saved = UserDefaults.standard.string(forKey: "activeProfile")
         if saved == "guest" {
@@ -30,6 +32,7 @@ final class LocalSession: ObservableObject {
         }
     }
 
+    // El UUID delimita operaciones y favoritos de una cuenta. El modo invitado usa un propietario vacío.
     var owner: String? { profile?.id }
 
     func open(_ profile: LocalProfile?) {
@@ -51,6 +54,7 @@ final class LocalSession: ObservableObject {
         return true
     }
 
+    // Crea una cuenta local única por correo y devuelve el código de recuperación para mostrarlo.
     func create(_ email: String, name: String, password: String) throws -> String {
         let email = Self.normalized(email)
         guard email.range(of: #"^[^@\s]+@[^@\s]+\.[^@\s]+$"#, options: .regularExpression) != nil,
@@ -67,6 +71,7 @@ final class LocalSession: ObservableObject {
         return code
     }
 
+    // Comprueba el código contra el hash guardado antes de cambiar el hash de la contraseña.
     func reset(_ email: String, code: String, password: String) throws {
         guard password.count >= 6, var account = Self.lookup(Self.normalized(email)),
               account.recoveryHash == LocalProfile.digest(code.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -117,6 +122,7 @@ enum AccountError: Error {
     }
 }
 
+// Es la entrada a inicio de sesión, registro, recuperación y modo invitado.
 struct AccessView: View {
     @EnvironmentObject private var session: LocalSession
     @State private var email = ""
@@ -152,6 +158,7 @@ struct AccessView: View {
     }
 }
 
+// Comparte campos entre registro y recuperación. El código generado se muestra al registrar la cuenta.
 struct AccountForm: View {
     enum Mode: String, Identifiable {
         case register, recover
@@ -222,6 +229,7 @@ struct AccountForm: View {
     }
 }
 
+// Edita los datos de cuenta y las preferencias de idioma y tema, comunes a esta instalación.
 struct ProfileView: View {
     @EnvironmentObject private var session: LocalSession
     @AppStorage("appearance") private var theme = "system"
