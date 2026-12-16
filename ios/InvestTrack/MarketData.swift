@@ -125,6 +125,7 @@ struct Ledger {
                 cash += trade.amount
                 holding.shares -= trade.shares
                 holding.cost -= trade.cost
+                // Solo la parte vendida contribuye aquí al resultado realizado.
                 realized += trade.amount - trade.cost
             }
             holdings[trade.symbol] = holding.shares == 0 ? nil : holding
@@ -371,6 +372,7 @@ final class MarketUpdates: ObservableObject {
     }
 
     func refresh(_ symbol: String, context: ModelContext, force: Bool = false) async throws {
+        // PEM Lab obtiene sus precios localmente y queda fuera de las peticiones a Twelve Data.
         guard symbol != PracticeMarket.stock.id else { return }
         guard online else { throw QuoteError.offline }
         let key = MarketKey.read()
@@ -381,6 +383,7 @@ final class MarketUpdates: ObservableObject {
         defer { pending.remove(symbol) }
         let received = try await QuoteService.shared.fetch(symbol, key: key)
         try Task.checkCancellation()
+        // Una respuesta pendiente de la clave anterior se descarta si se cambió la configuración.
         guard keyVersion == version else { throw CancellationError() }
         try store(received, context: context)
         lastSuccess[symbol] = .now
