@@ -159,7 +159,6 @@ struct MarketDetail: View {
 
     private var isPractice: Bool { stock.id == PracticeMarket.stock.id }
     private var quote: CachedQuote? { prices.first { $0.symbol == stock.id } }
-    // Dos perfiles pueden guardar el mismo símbolo como favorito de forma independiente.
     private var favorite: FavoriteStock? { favorites.first { $0.symbol == stock.id && $0.owner == session.owner } }
 
     var body: some View {
@@ -424,7 +423,6 @@ struct PortfolioView: View {
     }
 }
 
-// Edita la nota de una operación ya existente en el historial.
 struct NoteForm: View {
     let trade: LocalTrade
     @State var text: String

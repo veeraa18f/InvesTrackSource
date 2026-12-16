@@ -47,7 +47,7 @@ final class PlacesService {
                 + "nwr[amenity=vending_machine][vending~\"bitcoin|cryptocurrency\"]" + bounds + ";"
                 + ");out center " + RESULT_LIMIT + ";";
 
-        // El extracto africano incluye Canarias. Solo se usa si cubre toda la zona consultada.
+        // El servidor regional incluye Canarias.
         String[] endpoints = south >= 27 && north <= 30 && west >= -19 && east <= -12
                 ? CANARY_ISLANDS_ENDPOINTS : ENDPOINTS;
         for (String endpoint : endpoints) {

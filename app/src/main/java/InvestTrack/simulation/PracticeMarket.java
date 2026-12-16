@@ -22,7 +22,7 @@ public final class PracticeMarket {
         MarketQuote fixture = nextStage
                 ? new MarketQuote(stock.getId(), "220.00", FOLLOW_UP)
                 : new MarketQuote(stock.getId(), "200.00", OPENING);
-        // Se reutiliza la caché. Su control de fechas evita volver a 200 USD después de pasar a 220 USD.
+        // La caché evita que el precio del ejercicio vuelva a 200 USD.
         repository.saveMarketQuotes(Collections.singletonList(fixture));
         return repository.getMarketQuote(stock);
     }

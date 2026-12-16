@@ -392,7 +392,6 @@ public class InvestTrackRepository {
                 return false;
             }
 
-            // Un favorito guarda la relación entre el perfil y el activo, incluso si no hay una posición abierta.
             if (favoriteDao.isFavorite(resolvedUserId, assetId) > 0) {
                 favoriteDao.deleteFavorite(resolvedUserId, assetId);
                 return false;
@@ -468,13 +467,12 @@ public class InvestTrackRepository {
         }));
     }
 
-    // El historial de cada perfil permite reconstruir el saldo y las posiciones al reabrir la app.
+    // Reconstruye la cartera a partir del historial del perfil.
     public SimulatedPortfolio getSimulatedPortfolio(String userId) {
         return execute(() -> new SimulatedPortfolio(simulationDao.getTrades(userId)));
     }
 
     public void updateTradeNote(String userId, long sequence, String note) {
-        // El DAO usa perfil y secuencia para que la edición afecte solo a la operación de ese usuario.
         executeVoid(() -> simulationDao.updateNote(userId, sequence, note.trim()));
     }
 
@@ -484,14 +482,14 @@ public class InvestTrackRepository {
 
     public boolean confirmTrade(String userId, String requestId, TradePreview preview, String note) {
         return execute(() -> database.runInTransaction(() -> {
-            // Confirmar de nuevo la misma solicitud devuelve éxito sin duplicar la operación.
+            // El mismo ID de solicitud solo se registra una vez.
             if (simulationDao.hasTrade(userId, requestId) > 0) {
                 return true;
             }
             if (userDao.getUserById(userId) == null || !isMarketStock(assetDao.getAssetById(preview.quote.assetId))) {
                 return false;
             }
-            // Revalida el saldo y la posición actuales con la cotización fijada al abrir el formulario.
+            // Revalida la cartera sin cambiar el precio de la vista previa.
             TradePreview current = new TradePreview(new SimulatedPortfolio(simulationDao.getTrades(userId)),
                     preview.quote, preview.buy, preview.quantityMicros);
             if (current.error != TradeError.NONE || preview.error != TradeError.NONE
