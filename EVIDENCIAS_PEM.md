@@ -18,8 +18,9 @@ Los dos precios de PEM Lab son ficticios y comparten el símbolo PEM-LAB en ambo
 
 - Android, compilado desde el código fuente con JDK 17 y SDK 34. Gradle completó assembleDebug y testDebugUnitTest con **58 pruebas correctas de 58** en 7 clases. La suite incluye la migración de Room, la recuperación con código y el caso de cartera compartido.
 - Android, Pixel 7 emulado y Android 13. Recorrido PEM Lab completo en modo avión. Se comprobaron los importes, el rechazo de la venta redondeada a cero y la reapertura con la nota. Con la pantalla reducida y texto al 130 %, se verificaron la cartera y la entrada al ejercicio.
-- iOS, revisión estática de los seis archivos Swift, el catálogo bilingüe y el esquema compartido. Hay **10 casos XCTest** definidos. Compilación, ejecución y evidencias en simulador pendientes en un Mac con Xcode.
-- Las capturas de la interfaz están en evidencias/ del ZIP Android. Las capturas con texto ampliado prueban las pantallas indicadas y el lector de pantalla queda por comprobar.
+- Android, el servicio regional de Overpass devolvió 74 resultados en Las Palmas con el filtro Cajeros durante la comprobación en el emulador.
+- iOS, según el informe de Xcode incorporado a la memoria, el 13/12/2026 se ejecutaron **10 pruebas XCTest y pasaron las 10** en un iPhone 18 Pro simulado con iOS 27.0. En iOS 27.2, la sesión de pruebas se cerró antes de conectar con Xcode.
+- La memoria reúne las capturas de Android e iOS, incluidas las de PEM Lab, el permiso de ubicación y la reapertura sin conexión.
 
 En cada comprobación pendiente apunta fecha, modelo y versión del dispositivo, idioma, resultado esperado, resultado observado y archivo de evidencia.
 
