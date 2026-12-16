@@ -99,6 +99,7 @@ public class MapActivity extends AppCompatActivity {
         }
         filters.setOnCheckedStateChangeListener((group, selected) -> {
             if (loaded) {
+                // Cambiar de filtro solo vuelve a dibujar los resultados de la última consulta.
                 showResults();
             }
         });

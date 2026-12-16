@@ -22,9 +22,14 @@ final class PlacesService {
     static final int RESULT_LIMIT = 300;
     private static final long CACHE_DURATION_MS = 5 * 60 * 1000;
     private static final LruCache<String, CachedPlaces> recent = new LruCache<>(12);
+    private static final String OVERPASS_FRANCE = "https://overpass.openstreetmap.fr/api/interpreter";
+    private static final String OVERPASS_PRIVATE_COFFEE = "https://overpass.private.coffee/api/interpreter";
     private static final String[] ENDPOINTS = {
-            "https://overpass.openstreetmap.fr/api/interpreter",
-            "https://overpass.private.coffee/api/interpreter"
+            OVERPASS_FRANCE, OVERPASS_PRIVATE_COFFEE
+    };
+    private static final String[] CANARY_ISLANDS_ENDPOINTS = {
+            "https://ovp.dresel.systems/api-af/interpreter",
+            OVERPASS_FRANCE, OVERPASS_PRIVATE_COFFEE
     };
 
     // Consulta a Overpass. Reutiliza búsquedas recientes y prueba los servidores previstos para el mapa.
@@ -42,7 +47,10 @@ final class PlacesService {
                 + "nwr[amenity=vending_machine][vending~\"bitcoin|cryptocurrency\"]" + bounds + ";"
                 + ");out center " + RESULT_LIMIT + ";";
 
-        for (String endpoint : ENDPOINTS) {
+        // El extracto africano incluye Canarias. Solo se usa si cubre toda la zona consultada.
+        String[] endpoints = south >= 27 && north <= 30 && west >= -19 && east <= -12
+                ? CANARY_ISLANDS_ENDPOINTS : ENDPOINTS;
+        for (String endpoint : endpoints) {
             Uri url = Uri.parse(endpoint).buildUpon().appendQueryParameter("data", query).build();
             try {
                 List<Place> places = Collections.unmodifiableList(parse(PublicJson.object(url.toString())));
@@ -51,7 +59,7 @@ final class PlacesService {
             } catch (IOException | JSONException exception) {
                 Log.w("InvestTrackMap", "Unable to load places from " + url.getHost() + ": "
                         + exception.getClass().getSimpleName() + " (" + exception.getMessage() + ")");
-                if (endpoint.equals(ENDPOINTS[ENDPOINTS.length - 1])) {
+                if (endpoint.equals(endpoints[endpoints.length - 1])) {
                     throw exception;
                 }
             }
